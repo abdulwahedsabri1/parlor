@@ -1,0 +1,106 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if the user is the owner of the app
+    function isOwner() {
+      return request.auth != null && request.auth.token.email == 'glamflow@qutub.com';
+    }
+
+    // Helper function to check if a user has an admin role in the users collection
+    function hasAdminRole() {
+      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Helper function to check if a user is an admin (either owner or has admin role)
+    function isAdmin() {
+      return isOwner() || hasAdminRole();
+    }
+    
+    // Helper function to check if the user is the owner of a specific document
+    function isDocumentOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // --- Public Collections ---
+    // Anyone can read these collections, but only admins can write to them.
+    match /services/{serviceId} {
+      allow get, list: if true;
+      allow write: if isAdmin();
+    }
+
+    match /staff/{staffId} {
+      allow get, list: if true;
+      // Staff creation is handled by admin through dashboard functions.
+      // Allow approved staff to update their own profile details.
+      allow write: if isAdmin() || (isDocumentOwner(staffId) && resource.data.status == 'approved');
+    }
+
+    match /businessInfo/{infoId} {
+      allow get, list: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /customerTestimonials/{testimonialId} {
+        allow get, list: if true;
+        allow write: if isAdmin();
+    }
+
+    match /membershipTiers/{tierId} {
+        allow get, list: if true;
+        allow write: if isAdmin();
+    }
+    
+    match /offers/{offerId} {
+        allow get, list: if true;
+        allow write: if isAdmin();
+    }
+    
+    // Anyone can create a contact message
+    match /contactMessages/{messageId} {
+        allow create: if true;
+        allow read, update, delete: if isAdmin();
+    }
+
+    // --- User Data ---
+    // Users can read/write their own user document. Admins can read/write any user document.
+    match /users/{userId} {
+      allow get, update: if isDocumentOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      // Allow any user to create their own user document upon signup.
+      allow create: if isDocumentOwner(userId);
+      allow delete: if isAdmin();
+    }
+    
+    // --- User-Specific Subcollections & Data ---
+    // An appointment can be read by the user who booked it or by an admin.
+    // Any authenticated user can create an appointment.
+    // Only admins or the owner can list, update, or delete appointments.
+    match /appointments/{appointmentId} {
+      allow get: if isAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+      allow list: if isAdmin();
+      allow create: if request.auth != null;
+      allow update, delete: if isAdmin();
+    }
+    
+    // Loyalty points can be read by the owner or admins.
+    // Only admins can update loyalty points.
+    match /loyaltyPoints/{pointId} {
+      allow get, list: if isAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+    
+    // --- Admin-Only Collections ---
+    // Revenue data is only accessible by admins.
+    match /revenue/{revenueId} {
+        allow read, write: if isAdmin();
+    }
+    
+    // Default deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

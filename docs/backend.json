@@ -1,0 +1,486 @@
+
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents an application user, including admins and staff.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier for the user, matching the Firebase Auth UID."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role assigned to the user, determining their permissions.",
+          "enum": ["admin", "user"]
+        },
+        "createdAt": {
+            "type": "string",
+            "description": "The date and time the user was created.",
+            "format": "date-time"
+        },
+        "loyaltyPoints": {
+            "type": "number",
+            "description": "The total loyalty points accumulated by the user."
+        }
+      },
+      "required": ["id", "email", "role", "createdAt"]
+    },
+    "Appointment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Appointment",
+      "type": "object",
+      "description": "Represents a salon appointment booking.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the appointment."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Name of the customer booking the appointment."
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Phone number of the customer."
+        },
+        "customerEmail": {
+          "type": "string",
+          "description": "Email address of the customer.",
+          "format": "email"
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Reference to Service. (Relationship: Service 1:N Appointment)"
+        },
+        "staffId": {
+          "type": "string",
+          "description": "Reference to Staff. (Relationship: Staff 1:N Appointment)"
+        },
+        "appointmentDateTime": {
+          "type": "string",
+          "description": "Date and time of the appointment.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the appointment (e.g., pending, confirmed, completed, cancelled)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any notes related to the appointment."
+        },
+        "paymentMethod": {
+            "type": "string",
+            "description": "The method used for payment.",
+            "enum": ["Card", "Cash", "Other"]
+        }
+      },
+      "required": [
+        "id",
+        "customerName",
+        "customerPhone",
+        "customerEmail",
+        "serviceId",
+        "staffId",
+        "appointmentDateTime",
+        "status"
+      ]
+    },
+    "Service": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Service",
+      "type": "object",
+      "description": "Represents a service offered by the salon.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the service."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the service (e.g., Haircut, Facial)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the service (e.g., Hair, Skin, Nails)."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the service."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Duration of the service in minutes."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the service."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of an image representing the service.",
+          "format": "uri"
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the service is featured on the homepage."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "price",
+        "duration"
+      ]
+    },
+    "Staff": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Staff",
+      "type": "object",
+      "description": "Represents a staff member at the salon.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the staff member, matching the Firebase Auth UID."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the staff member."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the staff member."
+        },
+        "name": {
+            "type": "string",
+            "description": "Full name of the staff member."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the staff member (e.g., Stylist, Nail Technician)."
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "Contact number of the staff member."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the staff member.",
+          "format": "email"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "URL of an image of the staff member.",
+          "format": "uri"
+        },
+        "serviceIds": {
+          "type": "array",
+          "description": "References to Services. (Relationship: Staff N:N Service)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "attendance": {
+          "type": "array",
+          "description": "An array of attendance records for the staff member.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "present",
+                  "absent"
+                ]
+              }
+            },
+            "required": [
+              "date",
+              "status"
+            ]
+          }
+        },
+        "status": {
+          "type": "string",
+          "description": "The approval status of the staff member.",
+          "enum": ["pending", "approved", "rejected"]
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "name",
+        "role",
+        "contactNumber",
+        "email",
+        "status"
+      ]
+    },
+    "Revenue": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Revenue",
+      "type": "object",
+      "description": "Represents revenue data for the salon.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the revenue entry."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the revenue entry.",
+          "format": "date-time"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of revenue generated."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the revenue entry."
+        },
+        "appointmentId": {
+          "type": "string",
+          "description": "Reference to Appointment. (Relationship: Appointment 1:N Revenue)"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "amount"
+      ]
+    },
+    "BusinessInfo": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BusinessInfo",
+      "type": "object",
+      "description": "Represents the business information of the salon.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the business information (e.g., 'main')."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the salon."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the salon."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the salon."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the salon.",
+          "format": "email"
+        },
+        "websiteUrl": {
+          "type": "string",
+          "description": "Website URL of the salon.",
+          "format": "uri"
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "URL of the salon logo.",
+          "format": "uri"
+        },
+        "themeColor": {
+          "type": "string",
+          "description": "The primary accent color for the website theme."
+        },
+        "workingHours": {
+          "type": "object",
+          "description": "Opening hours of the salon for each day.",
+          "properties": {
+            "monday": { "type": "string", "description": "e.g., '9:00 AM - 7:00 PM' or 'Closed'" },
+            "tuesday": { "type": "string" },
+            "wednesday": { "type": "string" },
+            "thursday": { "type": "string" },
+            "friday": { "type": "string" },
+            "saturday": { "type": "string" },
+            "sunday": { "type": "string" }
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "CustomerTestimonial": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CustomerTestimonial",
+      "type": "object",
+      "description": "Represents a customer testimonial for the salon website.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the customer testimonial."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Name of the customer providing the testimonial."
+        },
+        "testimonialText": {
+          "type": "string",
+          "description": "Text content of the testimonial."
+        },
+        "customerImageUrl": {
+          "type": "string",
+          "description": "URL of the customer's profile image, if available.",
+          "format": "uri"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Rating given by the customer (e.g., 1-5 stars)."
+        }
+      },
+      "required": [
+        "id",
+        "customerName",
+        "testimonialText"
+      ]
+    },
+    "ContactMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContactMessage",
+      "type": "object",
+      "description": "Represents a message sent from the contact form.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the message."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the person who sent the message."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email of the sender.",
+          "format": "email"
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "email", "message", "createdAt"]
+    },
+    "LoyaltyPoints": {
+      "title": "LoyaltyPoints",
+      "description": "Tracks loyalty points for a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the loyalty points record." },
+        "userId": { "type": "string", "description": "The ID of the user these points belong to." },
+        "points": { "type": "number", "description": "The current loyalty points balance." },
+        "lastUpdated": { "type": "string", "format": "date-time", "description": "Timestamp of the last points update." }
+      },
+      "required": ["id", "userId", "points", "lastUpdated"]
+    },
+    "MembershipTier": {
+      "title": "MembershipTier",
+      "description": "Defines a tier in the loyalty program.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the tier (e.g., 'gold')." },
+        "name": { "type": "string", "enum": ["Silver", "Gold", "Platinum"], "description": "The name of the tier." },
+        "minPoints": { "type": "number", "description": "The minimum points required to reach this tier." },
+        "description": { "type": "string", "description": "A brief description of the tier's benefits." },
+        "pointsMultiplier": { "type": "number", "description": "The multiplier for earning points at this tier." }
+      },
+      "required": ["id", "name", "minPoints", "description", "pointsMultiplier"]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "Represents a special offer or reward in the loyalty program.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the offer." },
+        "name": { "type": "string", "description": "The name of the offer." },
+        "description": { "type": "string", "description": "A description of the offer." },
+        "pointsRequired": { "type": "number", "description": "Points needed to redeem the offer." },
+        "tierRequired": { "type": "string", "enum": ["Silver", "Gold", "Platinum"], "description": "The minimum membership tier required to be eligible for the offer." },
+        "isBirthdayOffer": { "type": "boolean", "description": "Indicates if this is a special birthday offer." }
+      },
+      "required": ["id", "name", "description", "isBirthdayOffer"]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": { "entityName": "User", "schema": { "$ref": "#/entities/User" }, "description": "Stores user-specific data." }
+      },
+      {
+        "path": "/appointments/{appointmentId}",
+        "definition": { "entityName": "Appointment", "schema": { "$ref": "#/entities/Appointment" }, "description": "Stores appointment data." }
+      },
+      {
+        "path": "/staff/{staffId}",
+        "definition": { "entityName": "Staff", "schema": { "$ref": "#/entities/Staff" }, "description": "Stores staff member data." }
+      },
+      {
+        "path": "/services/{serviceId}",
+        "definition": { "entityName": "Service", "schema": { "$ref": "#/entities/Service" }, "description": "Stores service data." }
+      },
+      {
+        "path": "/revenue/{revenueId}",
+        "definition": { "entityName": "Revenue", "schema": { "$ref": "#/entities/Revenue" }, "description": "Stores revenue data." }
+      },
+      {
+        "path": "/businessInfo/{businessInfoId}",
+        "definition": { "entityName": "BusinessInfo", "schema": { "$ref": "#/entities/BusinessInfo" }, "description": "Stores business information." }
+      },
+      {
+        "path": "/customerTestimonials/{customerTestimonialId}",
+        "definition": { "entityName": "CustomerTestimonial", "schema": { "$ref": "#/entities/CustomerTestimonial" }, "description": "Stores customer testimonials." }
+      },
+      {
+        "path": "/contactMessages/{messageId}",
+        "definition": { "entityName": "ContactMessage", "schema": { "$ref": "#/entities/ContactMessage" }, "description": "Stores messages submitted from the contact form." }
+      },
+      {
+        "path": "/loyaltyPoints/{pointId}",
+        "definition": { "entityName": "LoyaltyPoints", "schema": { "$ref": "#/entities/LoyaltyPoints" }, "description": "Stores loyalty points records for users." }
+      },
+      {
+        "path": "/membershipTiers/{tierId}",
+        "definition": { "entityName": "MembershipTier", "schema": { "$ref": "#/entities/MembershipTier" }, "description": "Defines the loyalty membership tiers." }
+      },
+      {
+        "path": "/offers/{offerId}",
+        "definition": { "entityName": "Offer", "schema": { "$ref": "#/entities/Offer" }, "description": "Stores special offers for loyalty members." }
+      }
+    ]
+  }
+}
